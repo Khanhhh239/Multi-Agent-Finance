@@ -20,9 +20,9 @@ warehouse only holds that company. `MAF_LOCK_COMPANY=1` keeps its code and tax c
 
 | Component | URL | Login |
 |---|---|---|
-| Portal | `https://<PORTAL_HOST>/` | `SITE_USER` |
-| Agent 2 | `https://<PORTAL_HOST>/agent2/` | `SITE_USER` |
-| Agent 4 | `https://<PORTAL_HOST>/agent4/` | `SITE_USER` |
+| Portal | `https://<PORTAL_HOST>/` | none |
+| Agent 2 | `https://<PORTAL_HOST>/agent2/` | none |
+| Agent 4 | `https://<PORTAL_HOST>/agent4/` | none |
 | Agent 2 training station | `https://<PORTAL_HOST>/station/` | `STATION_USER` |
 | Agent 1 | `https://<AGENT1_HOST>/workspace` | none (shown inside the Portal) |
 | Agent 3 | `https://<AGENT3_HOST>/` | none (shown inside the Portal); its admin page uses `AGENT3_ADMIN_PASSWORD` |
@@ -48,11 +48,10 @@ environment. `.dockerignore` keeps every `.env` out of the image.
 | `AGENT3_RERANK_API_KEY` | Cohere reranker for legal search (optional; without it the rerank step is skipped). |
 | `AGENT3_ADMIN_PASSWORD` | Fixed password of the Agent 3 admin page. |
 | `STATION_USER`, `STATION_PASSWORD_HASH` | Training station login. |
-| `SITE_USER`, `SITE_PASSWORD_HASH` | Shared reviewer login for the Portal host. |
 | `AGENT3_EMBED_*`, `AGENT4_EMBED_*` | Team machine only (local Ollama at `127.0.0.1:11434`). On the VM, `compose.yaml` overrides them to point at the `ollama` container. |
 
 Create a password hash with `docker run --rm caddy:2-alpine caddy hash-password --plaintext '<password>'` and keep it in
-single quotes in `.env` (it contains `$`). Compose refuses to start while a hostname, `STATION_*` or `SITE_*` value is
+single quotes in `.env` (it contains `$`). Compose refuses to start while a hostname or `STATION_*` value is
 missing.
 
 The embedding model is written in two places that must match: `AGENT3_EMBED_MODEL` in the root `.env` (used when the

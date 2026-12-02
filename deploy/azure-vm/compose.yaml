@@ -25,6 +25,8 @@ services:
       MAF_PORTAL_BIND_HOST: 0.0.0.0
       MAF_AGENT_INTERNAL_HOST: 127.0.0.1
       MAF_AGENT1_BIND_HOST: 0.0.0.0
+      # Trust Caddy's fixed address on agent1_proxy for the original HTTPS scheme.
+      FORWARDED_ALLOW_IPS: "127.0.0.1,::1,192.168.242.2"
       MAF_AGENT3_BIND_HOST: 0.0.0.0
       MAF_PUBLIC_ORIGIN: https://${PORTAL_HOST:?run compose with --env-file ../../.env and set PORTAL_HOST}
       MAF_ALLOWED_ORIGINS: https://${PORTAL_HOST}
@@ -62,7 +64,10 @@ services:
       - "8640"
       - "8890"
     networks:
-      - edge
+      edge: {}
+      agent1_proxy:
+        aliases:
+          - maf-agent1-upstream
 
   ollama:
     image: ollama/ollama:0.40.13
@@ -93,8 +98,6 @@ services:
       AGENT3_HOST: ${AGENT3_HOST}
       STATION_USER: ${STATION_USER:?set STATION_USER in the root .env}
       STATION_PASSWORD_HASH: ${STATION_PASSWORD_HASH:?set STATION_PASSWORD_HASH in the root .env (caddy hash-password)}
-      SITE_USER: ${SITE_USER:?set SITE_USER in the root .env}
-      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH:?set SITE_PASSWORD_HASH in the root .env (caddy hash-password)}
     ports:
       - "80:80"
       - "443:443"
@@ -103,11 +106,20 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks:
-      - edge
+      edge: {}
+      agent1_proxy:
+        ipv4_address: 192.168.242.2
 
 networks:
   edge:
     driver: bridge
+  agent1_proxy:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.168.242.0/29
+          ip_range: 192.168.242.4/30
 
 volumes:
   caddy_data:

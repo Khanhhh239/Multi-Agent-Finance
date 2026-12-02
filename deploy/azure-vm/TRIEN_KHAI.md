@@ -9,7 +9,7 @@
 | Dữ liệu có sẵn trên VM | Kho luật đã embed bằng `bge-m3:567m` (nằm trong image), kho ERP Minh Phát **bản full** cho Agent 4, mô hình Agent 2 đã fit sẵn cho MPX10/C001/C002, hồ sơ MPX10, mật khẩu nạp dữ liệu `SoSon@2026`. |
 | Dữ liệu BTC tự nạp | Gói 9 tệp `01_Goi_Chuan_Nap_Chung_4_Agent_MPX10`. Agent 1, 2, 3 chưa có dữ liệu nào từ gói này. Agent 2 chỉ có sẵn dữ liệu mẫu (`bootstrap-MPX10`) và dữ liệu huấn luyện (`huan_luyen_MPX10`) để mô hình chạy được; tệp 07 đã được gỡ khỏi `state/` ngày 21/11, nên khi BTC nạp, Agent 2 ghi tệp 07 như dữ liệu mới. |
 | Hóa đơn XML của Agent 3 | Giữ bộ tình huống rủi ro thuế (gốc Sao Việt, đã đổi sang MST của Minh Phát). Khi giới thiệu thì gọi là "bộ tình huống rủi ro thuế cài thêm". |
-| Bảo vệ trang | Cả host Portal (gồm Portal, Agent 2, Agent 4) cần tài khoản `SITE_USER`. `/station/` dùng tài khoản riêng. Host Agent 1 và Agent 3 để mở vì Portal nhúng chúng trong iframe; hai host này chỉ chứa dữ liệu mô phỏng. |
+| Bảo vệ trang | Portal và Agent 1–4 để mở, không cần đăng nhập (ngày 21/11 bỏ tài khoản `SITE_USER` vì giám khảo chỉ nhận được link). Chỉ `/station/` cần tài khoản `STATION_USER`. Mọi host chỉ chứa dữ liệu mô phỏng. |
 | Build | Build image trên máy nhóm. VM chỉ nạp image (`docker load`) rồi chạy `up --no-build`. |
 | Cấu hình | Dùng một file `.env` duy nhất ở thư mục gốc; mọi lệnh compose đều thêm `--env-file ../../.env`. |
 
@@ -42,7 +42,6 @@ tar -czf ~/state-pristine.tgz state
 MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
   -e PORTAL_HOST=a.example.com -e AGENT1_HOST=b.example.com -e AGENT3_HOST=c.example.com \
   -e STATION_USER=x -e STATION_PASSWORD_HASH='$2b$04$tD2RtC0/beYGpbjVBPu7hOQF4IKKDEP8WXu/0CGZklqTqq2XXy38m' \
-  -e SITE_USER=y -e SITE_PASSWORD_HASH='$2b$04$tD2RtC0/beYGpbjVBPu7hOQF4IKKDEP8WXu/0CGZklqTqq2XXy38m' \
   caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
 ```
 
@@ -57,7 +56,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
 
 - [ ] `PORTAL_HOST`, `AGENT1_HOST`, `AGENT3_HOST` = 3 tên miền ở bước 2.
 - [ ] `MAF_UID`, `MAF_GID` = kết quả `id -u` và `id -g` trên VM.
-- [ ] Các biến đã có sẵn: `AGENT3_LLM_API_KEY`, `AGENT4_LLM_API_KEY` (Groq), `AGENT3_RERANK_API_KEY` (Cohere), `AGENT3_ADMIN_PASSWORD`, `STATION_*`, `SITE_*`. Các biến `*_EMBED_*` trong `.env` chỉ dùng trên máy nhóm; trên VM, `compose.yaml` ghi đè chúng để trỏ vào container `ollama`. Mật khẩu dạng chữ của `SITE_USER` nằm ở dòng ghi chú ngay phía trên.
+- [ ] Các biến đã có sẵn: `AGENT3_LLM_API_KEY`, `AGENT4_LLM_API_KEY` (Groq), `AGENT3_RERANK_API_KEY` (Cohere), `AGENT3_ADMIN_PASSWORD`, `STATION_*`. Các biến `*_EMBED_*` trong `.env` chỉ dùng trên máy nhóm; trên VM, `compose.yaml` ghi đè chúng để trỏ vào container `ollama`.
 
 ```sh
 ssh <vm> 'mkdir -p ~/soson/deploy/azure-vm'
@@ -82,7 +81,7 @@ Nếu compose báo thiếu thư mục build, xóa khối `build:` trong bản `c
 
 ## 5. Tự kiểm tra, rồi đưa về trạng thái sạch
 
-- [ ] `https://<PORTAL_HOST>` hỏi tài khoản `SITE_USER`; Trang Tổng quan báo 4/4 agent sẵn sàng.
+- [ ] `https://<PORTAL_HOST>` mở thẳng, không hỏi đăng nhập; Trang Tổng quan báo 4/4 agent sẵn sàng.
 - [ ] Hồ sơ là MPX10 / 0999999905; thử đổi mã DN thì bị từ chối.
 - [ ] Trang `#data` mở khóa được bằng `SoSon@2026`, không hiện màn hình đặt mật khẩu mới.
 - [ ] Agent 4: hỏi "Doanh thu thuần quý 3 năm 2026 là bao nhiêu?" ra **3.459.561.433.330**.
@@ -102,9 +101,9 @@ docker compose --env-file ../../.env -f compose.yaml up -d --no-build
 
 ## 6. Gửi cho BTC
 
-- Link `https://<PORTAL_HOST>` và tài khoản `SITE_USER` cùng mật khẩu.
+- Link `https://<PORTAL_HOST>` (không cần tài khoản).
 - Mật khẩu Nạp dữ liệu: `SoSon@2026`.
-- File zip `DATA_TEST_MAF_SOSON`. Trước khi nén, sửa `00_THONG_TIN_DANG_NHAP_VA_TOM_TAT.txt`: đổi địa chỉ web thành `https://<PORTAL_HOST>` và thêm tài khoản trang.
+- File zip `DATA_TEST_MAF_SOSON`. Trước khi nén, sửa `00_THONG_TIN_DANG_NHAP_VA_TOM_TAT.txt`: đổi địa chỉ web thành `https://<PORTAL_HOST>`.
 - Ghi chú kèm theo:
   - Cả 4 agent dùng chung doanh nghiệp mô phỏng Minh Phát; Agent 4 đọc kho ERP mô phỏng của Minh Phát.
   - Các giám khảo dùng chung một trang nên sẽ thấy dữ liệu của nhau.
